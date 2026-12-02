@@ -1,0 +1,106 @@
+@model IEnumerable<Grocery_Management.Models.Purchase>
+
+@{
+    ViewData["Title"] = "Associate Portal";
+}
+
+<div class="container py-4">
+    <!-- Welcome Banner & Primary POS Action -->
+    <div class="p-4 p-md-5 mb-4 rounded-3 bg-dark text-white shadow-sm d-flex flex-column flex-md-row justify-content-between align-items-md-center">
+        <div>
+            <span class="badge bg-success mb-2">Store Operations</span>
+            <h1 class="display-6 fw-bold mb-1">Welcome, @ViewBag.AssociateName</h1>
+            <p class="text-light opacity-75 mb-0">Ready to process customer checkouts and monitor floor stock.</p>
+        </div>
+        <div class="mt-3 mt-md-0">
+            <a asp-controller="Associate" asp-action="CreatePurchase" class="btn btn-success btn-lg px-4 py-3 fw-semibold shadow">
+                🛒 Open POS Register
+            </a>
+        </div>
+    </div>
+
+    <!-- Quick Shift Metrics -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="text-muted text-uppercase small fw-bold">Today's POS Sales</h6>
+                    <h2 class="fw-bold mb-0 text-primary">@ViewBag.TodaysTransactions</h2>
+                    <small class="text-muted">Completed checkouts today (UTC)</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="text-muted text-uppercase small fw-bold">Active Catalog</h6>
+                    <h2 class="fw-bold mb-0 text-dark">@ViewBag.TotalProducts</h2>
+                    <small class="text-muted">Total items available in store</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="text-muted text-uppercase small fw-bold">Low Stock Alerts</h6>
+                    <h2 class="fw-bold mb-0 @(ViewBag.LowStockCount > 0 ? "text-danger" : "text-success")">
+                        @ViewBag.LowStockCount
+                    </h2>
+                    <small class="text-muted">Items with 10 or fewer units left</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Transactions Table -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 fw-bold">Recent Register Transactions</h5>
+            <a asp-controller="Associate" asp-action="CreatePurchase" class="btn btn-sm btn-outline-primary">
+                + New Sale
+            </a>
+        </div>
+        <div class="card-body p-0">
+            @if (Model == null || !Model.Any())
+            {
+                <div class="p-4 text-center text-muted">
+                    No transactions recorded yet. Click <strong>Open POS Register</strong> to start a sale.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">Receipt #</th>
+                                <th>Date & Time (Local)</th>
+                                <th>Processed By</th>
+                                <th>Items</th>
+                                <th>Total Price</th>
+                                <th class="text-end pe-4">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var purchase in Model)
+                            {
+                                <tr>
+                                    <td class="ps-4 fw-semibold">#@purchase.Id</td>
+                                    <td>@purchase.CreatedAt.ToLocalTime().ToString("MMM dd, yyyy • h:mm tt")</td>
+                                    <td><span class="text-muted small">@purchase.AssociateId</span></td>
+                                    <td>@purchase.Items.Sum(i => i.Quantity)</td>
+                                    <td class="fw-bold text-success">$@purchase.TotalPrice.ToString("F2")</td>
+                                    <td class="text-end pe-4">
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                            Completed
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

@@ -38,6 +38,26 @@ public class AccountController : Controller
                 {
                     return Redirect(returnUrl);
                 }
+
+                var user = await _userManager.FindByEmailAsync(model.Email);
+                if (user != null)
+                {
+                    if (await _userManager.IsInRoleAsync(user, "Admin"))
+                    {
+                        return RedirectToAction("Index", "Admin");
+                    }
+
+                    if (await _userManager.IsInRoleAsync(user, "Associate"))
+                    {
+                        return RedirectToAction("Index", "Associate");
+                    }
+
+                    if (await _userManager.IsInRoleAsync(user, "Customer"))
+                    {
+                        return RedirectToAction("Index", "Customer");
+                    }
+                }
+
                 return RedirectToAction("Index", "Home");
             }
             ModelState.AddModelError(string.Empty, "Invalid login attempt.");
@@ -70,7 +90,7 @@ public class AccountController : Controller
                 // Newly registered self-service users get the "Customer" role by default
                 await _userManager.AddToRoleAsync(user, "Customer");
                 await _signInManager.SignInAsync(user, isPersistent: false);
-                return RedirectToAction("Index", "Home");
+                return RedirectToAction("Index", "Customer");
             }
 
             foreach (var error in result.Errors)

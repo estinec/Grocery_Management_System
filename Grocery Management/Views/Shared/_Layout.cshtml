@@ -18,13 +18,11 @@
                 </button>
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-light" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
+                        
                         <li class="nav-item">
                             <a class="nav-link text-light" asp-controller="Customer" asp-action="Index">Storefront</a>
                         </li>
-                        @if (User.IsInRole("Associate") || User.IsInRole("Admin"))
+                        @if (User.IsInRole("Associate") )
                         {
                             <li class="nav-item dropdown">
                                 <a class="nav-link dropdown-toggle text-light" href="#" id="associateMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -44,6 +42,9 @@
                                     Admin / Manager
                                 </a>
                                 <ul class="dropdown-menu" aria-labelledby="adminMenu">
+                                    <li>
+                                        <a class="dropdown-item" asp-controller="Admin" asp-action="Index">Admin Home</a>
+                                    </li>
                                     <li>
                                         <a class="dropdown-item" asp-controller="Admin" asp-action="StockOverview">Inventory & Stock</a>
                                     </li>

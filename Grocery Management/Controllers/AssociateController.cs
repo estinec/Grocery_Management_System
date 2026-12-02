@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
 
 namespace Grocery_Management.Controllers;
+
 [Authorize(Roles = "Associate")]
 public class AssociateController : Controller
 {
@@ -14,6 +15,29 @@ public class AssociateController : Controller
     public AssociateController(AppDbContext context)
     {
         _context = context;
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Index()
+    {
+        var associateName = User.Identity?.Name ?? "Associate";
+        ViewBag.AssociateName = associateName;
+
+        // Shift and store overview metrics using your exact schema
+        var todayUtc = DateTime.UtcNow.Date;
+        ViewBag.TodaysTransactions = await _context.Purchases
+            .CountAsync(p => p.CreatedAt.Date == todayUtc);
+        ViewBag.TotalProducts = await _context.Products.CountAsync();
+        ViewBag.LowStockCount = await _context.Products.CountAsync(p => p.CurrentStock <= 10);
+
+        // Fetch the 5 most recent POS purchases with their line items
+        var recentPurchases = await _context.Purchases
+            .Include(p => p.Items)
+            .OrderByDescending(p => p.CreatedAt)
+            .Take(5)
+            .ToListAsync();
+
+        return View(recentPurchases);
     }
 
     [HttpGet]
